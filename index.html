@@ -1,0 +1,325 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>NONI GAME オフィス</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#dce8f2;}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;font-family:"Noto Sans CJK JP",sans-serif;color:#1f2633}
+#gl{position:absolute;left:0;top:0;width:1280px;height:720px}
+.card{position:absolute;background:rgba(255,255,255,0.94);border-radius:14px;box-shadow:0 4px 18px rgba(30,45,70,0.12);border:1px solid rgba(30,45,70,0.06)}
+#title{left:16px;top:14px;padding:9px 14px;display:flex;align-items:center;gap:10px}
+#title .logo{width:24px;height:24px;border-radius:7px;background:#1f2633;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+#title b{font-size:16px}
+#title span{font-size:11px;color:#7a8494}
+#counts{left:50%;transform:translateX(-50%);top:14px;padding:8px 18px;display:flex;gap:18px;font-size:13px}
+#counts i{display:inline-block;width:9px;height:9px;border-radius:9px;margin-right:6px;vertical-align:1px}
+#counts b{font-size:15px;margin-right:3px}
+#floors{left:16px;top:80px;width:200px;padding:12px 12px 8px}
+.h{font-size:11px;color:#7a8494;margin-bottom:8px;display:flex;justify-content:space-between}
+.fl{display:flex;align-items:center;gap:9px;padding:6px 6px;border-radius:9px;margin-bottom:3px;transition:none}
+.fl .n{width:24px;height:24px;border-radius:7px;background:#eef1f5;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#5b6575}
+.fl.on{background:#eef3fb}
+.fl.on .n{background:#1f2633;color:#fff}
+.fl .nm{font-size:13px;font-weight:600;flex:1}
+.fl .ct{font-size:11px;color:#7a8494}
+.dots{display:flex;gap:3px;margin-top:2px}.dots i{width:6px;height:6px;border-radius:6px;display:block}
+#wait{left:16px;top:306px;width:200px;padding:12px}
+.wi{display:flex;gap:8px;margin-bottom:8px;align-items:flex-start}
+.wi .sq{width:14px;height:14px;border-radius:4px;background:#f59e0b;flex:none;margin-top:2px}
+.wi .t{font-size:12px;font-weight:600;line-height:1.35}
+.wi .s{font-size:10.5px;color:#7a8494;line-height:1.35}
+.tag{font-size:10px;color:#b45309;background:#fef3c7;border-radius:6px;padding:1px 6px;margin-top:3px;display:inline-block}
+#roster{right:16px;top:14px;width:268px;overflow:hidden}
+#roster .top{background:#2f6fde;color:#fff;padding:12px 14px}
+#roster .top .a{font-size:13px;font-weight:700;display:flex;justify-content:space-between}
+#roster .top .a span{font-weight:400;font-size:11px;opacity:.85}
+#roster .top .b{font-size:24px;font-weight:700;margin-top:2px}
+#roster .top .b span{font-size:13px;font-weight:500;margin-left:6px}
+#rl{padding:8px 10px}
+.rb{display:flex;gap:10px;align-items:center;padding:6px 6px;border-radius:9px}
+.rb.hl{background:#eef3fb}
+.rb .av{width:22px;height:22px;border-radius:22px;flex:none;position:relative}
+.rb .av i{position:absolute;right:-2px;bottom:-2px;width:9px;height:9px;border-radius:9px;border:2px solid #fff}
+.rb .nm{font-size:13px;font-weight:600}
+.rb .st{font-size:11px;color:#6b7585}
+#act{left:16px;bottom:16px;width:330px;padding:10px 12px}
+.ai{font-size:11.5px;line-height:1.75;white-space:nowrap;overflow:hidden}
+.ai .tm{color:#9aa3b2;margin-right:8px}
+.ai b{margin-right:6px}
+#use{right:16px;bottom:16px;width:220px;padding:10px 14px}
+#use .v{font-size:22px;font-weight:700}
+#use .v span{font-size:11px;color:#7a8494;font-weight:400;margin-left:6px}
+#use .bar{height:6px;background:#e8ecf1;border-radius:6px;margin:6px 0 6px;overflow:hidden}
+#use .bar i{display:block;height:100%;width:12.3%;background:#1f2633;border-radius:6px}
+#use .r{font-size:10.5px;color:#7a8494}
+#bubbles{position:absolute;left:0;top:0;width:1280px;height:720px;pointer-events:none}
+.bub{position:absolute;left:0;top:0;transform-origin:50% 100%;white-space:nowrap}
+.bub .in{background:#fff;border-radius:11px;padding:5px 10px 6px;box-shadow:0 3px 12px rgba(30,45,70,0.16);display:flex;flex-direction:column;align-items:flex-start}
+.bub .in:after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub .nm{font-size:10.5px;color:#7a8494;display:flex;align-items:center;gap:5px}
+.bub .nm i{width:8px;height:8px;border-radius:8px;display:block}
+.bub .tx{font-size:13.5px;font-weight:700;color:#1f2633}
+.orb{position:absolute;left:0;top:0;width:26px;height:26px;border-radius:26px;color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.9);box-shadow:0 2px 8px rgba(30,45,70,0.2)}
+.live{display:inline-flex;align-items:center;gap:5px;color:#dc2626;font-weight:700}.live i{width:8px;height:8px;border-radius:8px;background:#ef4444;display:block;animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.25}}
+.bub .nm em{font-style:normal;color:#a0a8b5;margin-left:2px}
+#cap{left:50%;transform:translateX(-50%);bottom:16px;padding:6px 14px;font-size:11.5px;color:#5b6575}
+
+#cmd{position:fixed;left:50%;transform:translateX(-50%);bottom:52px;width:340px;z-index:20;background:rgba(255,255,255,.96);border:1px solid rgba(30,45,70,.08);border-radius:14px;box-shadow:0 8px 24px rgba(30,45,70,.16);padding:12px;font-family:"Noto Sans CJK JP",sans-serif;color:#1f2633}
+#cmd h2{font-size:13px;margin-bottom:8px}
+#cmd .tabs{display:flex;gap:6px;margin-bottom:8px}
+#cmd .tabs button{flex:1;border:1px solid #d5dbe3;background:#f7f9fb;border-radius:8px;padding:6px 0;font-size:12px;cursor:pointer;color:#1f2633}
+#cmd .tabs button.on{background:#1f2633;color:#fff;border-color:#1f2633}
+#cmd select,#cmd textarea{width:100%;border:1px solid #d5dbe3;border-radius:8px;padding:7px 8px;font:inherit;font-size:12px;margin-bottom:8px;background:#fff;color:#1f2633}
+#cmd textarea{height:64px;resize:vertical}
+#cmd .go{width:100%;border:0;border-radius:8px;background:#2f6fde;color:#fff;padding:8px 0;font-size:13px;font-weight:700;cursor:pointer}
+#cmd .msg{font-size:11px;color:#5b6575;margin-top:6px;min-height:15px}
+#cmd .hist{margin-top:6px;max-height:72px;overflow:auto;font-size:11px;color:#5b6575;line-height:1.45}
+#cmd details summary{cursor:pointer;font-size:12px;font-weight:700}
+@media (max-width:700px){#cmd{right:8px;left:8px;width:auto;bottom:8px}}
+</style></head><body>
+
+<div id="cmd">
+  <details open>
+    <summary>指示を出す</summary>
+    <div class="tabs">
+      <button type="button" data-scope="all" class="on">全体</button>
+      <button type="button" data-scope="dept">部署</button>
+      <button type="button" data-scope="bot">個別</button>
+    </div>
+    <select id="cmdDept" hidden></select>
+    <select id="cmdBot" hidden></select>
+    <textarea id="cmdText" maxlength="1000" placeholder="指示を書く"></textarea>
+    <button type="button" class="go" id="cmdGo">出す</button>
+    <div class="msg" id="cmdMsg"></div>
+    <div class="hist" id="cmdHist"></div>
+  </details>
+</div>
+<div id="stage"><canvas id="gl" width="1280" height="720"></canvas>
+<div id="bubbles"></div>
+<div class="card" id="title"><div class="logo">N</div><div><b>NONI GAME オフィス</b><br><span><span class="live"><i></i>ライブ</span> <b id="now" style="font-size:11px;color:#1f2633">--:--:--</b> JST ・ 記録読込 <span id="readat">--</span></span></div></div>
+<div class="card" id="counts"></div>
+<div class="card" id="floors"></div>
+<div class="card" id="wait"><div class="h"><span>確認待ち（オーナー）</span><span>19:50記録</span></div>
+<div class="wi"><div class="sq"></div><div><div class="t">Chromeストアのログイン</div><div class="s">手取りまるみえの申請用・急ぎなし</div><span class="tag">確認待ち</span></div></div>
+<div class="wi"><div class="sq"></div><div><div class="t">Pinterest→X枠の判断</div><div class="s">Pin 32本連続 imp 0・急ぎなし</div><span class="tag">確認待ち</span></div></div>
+</div>
+<div class="card" id="roster"><div class="top"><div class="a"><b id="rf"></b><span id="rn"></span></div><div class="b" id="rw"></div></div><div id="rl"></div></div>
+<div class="card" id="act"><div class="h"><span>最近の動き</span><span id="actspan">記録ファイルから</span></div><div id="al"></div></div>
+<div class="card" id="use"><div class="h"><span>週の使用上限</span><span id="ureset"></span></div><div class="v"><b id="upct"></b>%<span>使用（全体）</span></div><div class="bar"><i id="ubar"></i></div><div class="r" id="unote"></div></div>
+</div><div id="fade" style="position:absolute;inset:0;background:#dce8f2;opacity:0;pointer-events:none"></div>
+<script>(function(){const x=new XMLHttpRequest();x.open('GET','https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_status_43590123ba5f1559d9174955.json?'+Date.now(),false);x.send();window.__S=JSON.parse(x.responseText);})();</script>
+<script src="three.min.js"></script>
+<script>
+const SC={working:'#22c55e',waiting:'#f59e0b',blocked:'#ef4444',stopped:'#94a3b8'};
+const SL={working:'稼働',waiting:'待ち',blocked:'詰まり',stopped:'停止'};
+const SI={working:'✓',waiting:'…',blocked:'!',stopped:'z'};
+const S0=window.__S;const FLOORS=S0.floors;let ACT=S0.act;
+// counts
+(function(){let c={working:0,waiting:0,blocked:0,stopped:0};FLOORS.forEach(f=>f.bots.forEach(b=>c[b[1]]++));
+document.getElementById('counts').innerHTML=['working','waiting','blocked','stopped'].map(k=>`<div><i style="background:${SC[k]}"></i><b>${c[k]}</b>${SL[k]}</div>`).join('')+`<div style="color:#7a8494">計 13体</div>`;
+document.getElementById('floors').innerHTML=`<div class="h"><span>フロア</span><span>4</span></div>`+FLOORS.map((f,i)=>{const w=f.bots.filter(b=>b[1]=='working').length;return `<div class="fl" id="fl${i}"><div class="n">${f.n}</div><div style="flex:1"><div class="nm">${f.name}</div><div class="dots">${f.bots.map(b=>`<i style="background:${SC[b[1]]}"></i>`).join('')}</div></div><div class="ct">${w}/${f.bots.length}</div></div>`}).join('');})();
+
+const W=1280,H=720;
+const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(window.devicePixelRatio||1);renderer.setSize(W,H,false);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.setClearColor(0xdce8f2);renderer.toneMapping=THREE.NoToneMapping;
+const scene=new THREE.Scene();
+scene.fog=null;
+const hemi=new THREE.HemisphereLight(0xf4f9ff,0xc4d3e2,1.25);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffffff,1.15);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sc=sun.shadow.camera;sc.left=-16;sc.right=16;sc.top=16;sc.bottom=-16;sc.near=1;sc.far=80;sun.shadow.bias=-0.0006;sun.shadow.radius=4;
+scene.add(sun);scene.add(sun.target);
+const amb=new THREE.AmbientLight(0xffffff,0.25);scene.add(amb);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0.02});
+function mesh(g,m,x,y,z,parent,cast=true,recv=true){const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=recv;parent.add(o);return o}
+function boxm(w,h,d,c,x,y,z,p,cast,recv){return mesh(new THREE.BoxGeometry(w,h,d),typeof c=='string'||typeof c=='number'?M(c):c,x,y,z,p,cast,recv)}
+function textTex(txt,font,color,w,h,align){const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');g.fillStyle=color;g.font=font;g.textBaseline='middle';g.textAlign=align||'left';g.fillText(txt,align=='center'?w/2:10,h/2);const t=new THREE.CanvasTexture(cv);t.anisotropy=8;t.colorSpace=THREE.SRGBColorSpace;return t}
+const RW=20,RD=13,FH=8; // room width(x), depth(z), floor spacing
+const floorsG=[];const botsAll=[];const clocks=[];const screens=[];
+function starGeom(){const s=new THREE.Shape();for(let i=0;i<10;i++){const r=i%2?0.22:0.48,a=i/10*Math.PI*2+Math.PI/2;const x=Math.cos(a)*r,y=Math.sin(a)*r;i?s.lineTo(x,y):s.moveTo(x,y)}s.closePath();const g=new THREE.ExtrudeGeometry(s,{depth:0.3,bevelEnabled:true,bevelThickness:0.08,bevelSize:0.06,bevelSegments:3});g.center();return g}
+function charGeom(k){switch(k){case 'sphere':return new THREE.SphereGeometry(0.5,32,24);case 'star':return starGeom();case 'cylinder':return new THREE.CylinderGeometry(0.42,0.42,0.9,32);case 'capsule':return new THREE.CapsuleGeometry(0.34,0.45,8,20);case 'cone':return new THREE.ConeGeometry(0.46,1.0,32);case 'box':{return new THREE.BoxGeometry(0.8,0.8,0.8)}}}
+function chair(p,x,z){const m=M(0x2b2f38);boxm(0.75,0.12,0.75,m,x,0.62,z,p);boxm(0.75,0.75,0.1,m,x,1.05,z+0.36,p);boxm(0.08,0.55,0.08,m,x,0.32,z,p);boxm(0.6,0.06,0.6,m,x,0.06,z,p)}
+function plant(p,x,z,s){const pot=boxm(0.5*s,0.5*s,0.5*s,0xf3f4f6,x,0.25*s,z,p);const lm=new THREE.MeshStandardMaterial({color:0x6fcf97,roughness:0.9});[[0,1.0,0,0.42],[0.22,1.3,0.1,0.32],[-0.2,1.35,-0.05,0.3],[0.05,1.6,0,0.26]].forEach(a=>mesh(new THREE.SphereGeometry(a[3]*s,20,16),lm,x+a[0]*s,a[1]*s,z+a[2]*s,p))}
+function buildFloor(fi){const f=FLOORS[fi];const g=new THREE.Group();g.position.y=-fi*FH;scene.add(g);floorsG.push(g);
+ // slab
+ boxm(RW,0.5,RD,0xeaf1f8,0,-0.25,0,g,false,true);
+ // facade below slab
+ const fac=new THREE.Group();g.add(fac);
+ boxm(RW,FH-0.6,RD,0x1c2230,0,-0.5-(FH-0.6)/2,0,fac,false,false);
+ const mull=M(0xdfe6ee);for(let x=-RW/2;x<=RW/2+0.01;x+=1.25)boxm(0.12,FH-0.6,0.12,mull,x,-0.5-(FH-0.6)/2,RD/2+0.02,fac,false,false);
+ for(let z=-RD/2;z<=RD/2+0.01;z+=1.25)boxm(0.12,FH-0.6,0.12,mull,RW/2+0.02,-0.5-(FH-0.6)/2,z,fac,false,false);
+ // walls
+ const wm=M(0xf3f7fb);boxm(RW,3.6,0.3,wm,0,1.8,-RD/2+0.15,g);boxm(0.3,3.6,RD,wm,-RW/2+0.15,1.8,0,g);
+ // floor accent rug
+ boxm(11.5,0.02,7.6,0xdbe6f1,-2.3,0.01,0.9,g,false,true);
+ // wall name
+ const nt=textTex(f.wall,'bold 120px "Noto Sans CJK JP"','#2a3140',1400,180);const np=new THREE.Mesh(new THREE.PlaneGeometry(7.8,1.0),new THREE.MeshBasicMaterial({map:nt,transparent:true}));np.position.set(-4.6,2.7,-RD/2+0.31);g.add(np);
+ // accent stripe
+ boxm(RW-0.3,0.08,0.02,f.accent,0.15,0.4,-RD/2+0.31,g,false,false);
+ // clock on left wall
+ const cg=new THREE.Group();cg.position.set(-RW/2+0.32,2.5,-2.5);cg.rotation.y=Math.PI/2;g.add(cg);
+ mesh(new THREE.CylinderGeometry(0.55,0.55,0.06,40),M(0xffffff),0,0,0,cg).rotation.x=Math.PI/2;
+ mesh(new THREE.TorusGeometry(0.55,0.05,10,40),M(0x2b2f38),0,0,0.02,cg);
+ const hh=boxm(0.05,0.3,0.02,0x2b2f38,0,0,0.05,cg);hh.geometry.translate(0,0.15,0);const mh=boxm(0.04,0.45,0.02,0x2b2f38,0,0,0.06,cg);mh.geometry.translate(0,0.22,0);clocks.push([hh,mh]);
+ // bookshelf on left wall
+ {const sh=new THREE.Group();sh.position.set(-RW/2+0.62,0,2.2);g.add(sh);const wd=M(0xffffff);boxm(0.6,2.6,0.08,wd,0,1.3,-1.6,sh);boxm(0.6,2.6,0.08,wd,0,1.3,1.6,sh);for(let k=0;k<4;k++)boxm(0.6,0.06,3.2,wd,0,0.3+k*0.7,0,sh);
+  const bc=[0x8b5cf6,0x22c55e,0xec4899,0x38bdf8,0xf59e0b,0x14b8a6,0x6366f1,0xef4444];let q=fi*3;for(let k=0;k<3;k++){let z=-1.45;while(z<1.3){const w=0.12+((q*7)%5)*0.03;const h=0.42+((q*3)%4)*0.05;boxm(0.4,h,w,bc[q%bc.length],0,0.33+k*0.7+h/2,z+w/2,sh,true,false);z+=w+0.02;q++}}}
+ if(f.n==3){const cc=[0xe11d48,0x2563eb,0x16a34a,0xf59e0b,0x7c3aed,0x111827];for(let k=0;k<6;k++){const x=-5.6+k*0.55;boxm(0.42,0.08,0.5,cc[k],x,0.86,0.75,g);boxm(0.42,0.08,0.5,0xd1d5db,x,0.9,0.5,g)}
+  boxm(2.4,0.9,0.9,0xffffff,-0.2,0.45,-4.8,g);for(let k=0;k<4;k++)boxm(0.45,0.3,0.35,cc[k],-1.0+k*0.55,1.05,-4.8,g)}
+ // TV on back wall
+ const tvc=document.createElement('canvas');tvc.width=512;tvc.height=288;const tg=tvc.getContext('2d');tg.fillStyle='#141a26';tg.fillRect(0,0,512,288);tg.fillStyle='#9fb3cc';tg.font='bold 34px "Noto Sans CJK JP"';tg.fillText(f.n+'F  '+f.name,24,52);
+ const c={working:0,waiting:0,blocked:0,stopped:0};f.bots.forEach(b=>c[b[1]]++);let y=96;['working','waiting','blocked','stopped'].forEach(k=>{if(!c[k])return;tg.fillStyle=SC[k];tg.fillRect(24,y,28,28);tg.fillStyle='#e6edf6';tg.font='30px "Noto Sans CJK JP"';tg.fillText(SL[k]+'  '+c[k],66,y+25);y+=44});
+ const tvt=new THREE.CanvasTexture(tvc);tvt.colorSpace=THREE.SRGBColorSpace;boxm(3.3,1.95,0.1,0x10141c,3.6,2.15,-RD/2+0.35,g);const tv=new THREE.Mesh(new THREE.PlaneGeometry(3.1,1.75),new THREE.MeshBasicMaterial({map:tvt}));tv.position.set(3.6,2.15,-RD/2+0.41);g.add(tv);
+ // glass meeting room (right back)
+ const gx=7.2,gz=-3.6,gw=4.6,gd=4.6;const glass=new THREE.MeshStandardMaterial({color:0xcfe8ff,transparent:true,opacity:0.28,roughness:0.1,metalness:0.1});
+ boxm(gw,2.6,0.05,glass,gx,1.3,gz+gd/2,g,false,false).material=glass;boxm(0.05,2.6,gd,glass,gx-gw/2,1.3,gz,g,false,false).material=glass;
+ const fr=M(0xb8c3d0);boxm(gw,0.08,0.08,fr,gx,2.6,gz+gd/2,g);boxm(0.08,0.08,gd,fr,gx-gw/2,2.6,gz,g);boxm(0.08,2.6,0.08,fr,gx-gw/2,1.3,gz+gd/2,g);
+ mesh(new THREE.CylinderGeometry(1.0,1.0,0.08,32),M(0xffffff),gx,0.78,gz,g);mesh(new THREE.CylinderGeometry(0.1,0.1,0.75,12),M(0xd0d6de),gx,0.38,gz,g);
+ chair(g,gx-0.9,gz+1.2);chair(g,gx+1.0,gz+1.1);
+ // sofa + plants
+ boxm(2.6,0.5,1.0,0x3a404c,6.6,0.25,3.6,g);boxm(2.6,0.6,0.3,0x3a404c,6.6,0.75,4.0,g);boxm(1.2,0.3,0.7,0xffffff,6.6,0.15,2.4,g);
+ plant(g,-RW/2+0.9,-RD/2+0.9,1.3);plant(g,4.0,RD/2-1.0,1.0);plant(g,-RW/2+0.9,RD/2-1.2,1.1);plant(g,1.2,-RD/2+0.9,0.9);
+ // desks + bots
+ const n=f.bots.length;const perRow=Math.min(4,n);const rowsN=Math.ceil(n/perRow);
+ const deskRows=rowsN==1?[0.6]:[-1.9,2.9];
+ for(let r=0;r<rowsN;r++){const cnt=Math.min(perRow,n-r*perRow);const SP=rowsN>1?3.1:3.5;const span=Math.max(cnt,2)*SP;const dz=deskRows[r];const cx=-2.6;
+  boxm(span,0.08,1.1,0xffffff,cx,0.78,dz,g);boxm(0.08,0.74,1.0,0xd5dbe3,cx-span/2+0.2,0.38,dz,g);boxm(0.08,0.74,1.0,0xd5dbe3,cx+span/2-0.2,0.38,dz,g);
+  for(let i=0;i<cnt;i++){const b=f.bots[r*perRow+i];const x=cx-(cnt-1)*SP/2+i*SP;
+   // monitor facing +z
+   boxm(1.05,0.62,0.06,0x1d2230,x,1.28,dz-0.3,g);boxm(0.08,0.35,0.08,0x9aa4b2,x,0.98,dz-0.34,g);
+   const sc2=document.createElement('canvas');sc2.width=128;sc2.height=76;const sg=sc2.getContext('2d');sg.fillStyle=b[1]=='stopped'?'#2a2f3a':'#eaf2ff';sg.fillRect(0,0,128,76);if(b[1]!='stopped'){sg.fillStyle=SC[b[1]];sg.fillRect(8,8,40,8);sg.fillStyle='#9bb0cc';for(let k=0;k<4;k++)sg.fillRect(8,24+k*12,60+((k*37+i*13)%50),5)}
+   const stx=new THREE.CanvasTexture(sc2);stx.colorSpace=THREE.SRGBColorSpace;const sp=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.54),new THREE.MeshBasicMaterial({map:stx}));sp.position.set(x,1.28,dz-0.265);g.add(sp);
+   boxm(0.6,0.03,0.2,0xd8dde5,x,0.835,dz+0.15,g);
+   chair(g,x,dz+1.05);
+   const geo=charGeom(b[3]);const col=new THREE.Color(b[4]);if(b[1]=='stopped')col.lerp(new THREE.Color(0xa7b0bd),0.55);
+   const ch=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:col,roughness:0.55,metalness:0.05}));ch.castShadow=true;ch.receiveShadow=true;
+   const baseY=b[3]=='cone'?1.18:b[3]=='cylinder'?1.15:b[3]=='capsule'?1.27:b[3]=='box'?1.1:1.2;
+   ch.position.set(x,baseY,dz+0.95);if(b[3]=='star'){ch.rotation.y=0.3}if(b[3]=='box'){ch.rotation.y=0.5}
+   if(b[1]=='stopped'){ch.rotation.x=-0.35;ch.position.y-=0.08}
+   g.add(ch);
+   botsAll.push({fi,b,mesh:ch,baseY,phase:(r*perRow+i)*1.3+fi,x,z:dz+0.95,idx:r*perRow+i});
+  }}
+ return g}
+FLOORS.forEach((f,i)=>buildFloor(i));
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// DOM for bubbles
+const bubWrap=document.getElementById('bubbles');
+botsAll.forEach(o=>{const d=document.createElement('div');d.className='bub';d.innerHTML=`<div class="in"><div class="nm"><i style="background:${SC[o.b[1]]}"></i>${esc(o.b[0])}・${SL[o.b[1]]}<em class="at">${esc(o.b[5]||'')}</em></div><div class="tx">${esc(o.b[2])}</div></div>`;bubWrap.appendChild(d);o.bub=d;
+ const orb=document.createElement('div');orb.className='orb';orb.style.background=SC[o.b[1]];orb.textContent=SI[o.b[1]];bubWrap.appendChild(orb);o.orb=orb;});
+const cam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,300);
+// timeline
+const SEG=[[0,6],[6,11.5],[11.5,21.5],[21.5,28]];const TR=1.4;const TOTAL=28;
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+function floorAt(t){for(let i=SEG.length-1;i>=0;i--)if(t>=SEG[i][0])return i;return 0}
+const v=new THREE.Vector3();
+function setCam(fy,az,zoom,tx,tz){const aspect=W/H;const vs=zoom;cam.left=-vs*aspect/2;cam.right=vs*aspect/2;cam.top=vs/2;cam.bottom=-vs/2;cam.updateProjectionMatrix();
+ const R=40;const el=0.62;cam.position.set(tx+Math.cos(az)*Math.cos(el)*R,fy+Math.sin(el)*R,tz+Math.sin(az)*Math.cos(el)*R);cam.lookAt(tx,fy+0.9,tz);}
+let curF=-1;
+function renderAt(t){
+ const fi=floorAt(t);const s=SEG[fi];const lt=t-s[0];const tr=fi==0?1:ease(lt/TR);
+ const prevY=fi==0?0:-(fi-1)*FH, curY=-fi*FH;
+ const fy=(prevY+(curY-prevY)*tr)+0.6;
+ const segLen=s[1]-s[0];const p=lt/segLen;
+ const az=Math.PI/4+0.12*Math.sin((t/TOTAL)*Math.PI*2*1.0)+ (fi%2?-0.06:0.06)*(1-tr);
+ const zoom=(fi==2?20.5:19.5)-1.2*p + (fi==0? (1-ease(t/2.0))*3:0) + (1-tr)*2.5;
+ const tx=-1.2+0.8*Math.sin(t*0.25), tz=0.6;
+ setCam(fy,az,zoom,tx,tz);
+ sun.position.set(tx+10,fy+18,tz+8);sun.target.position.set(tx,fy,tz);
+ // floors above current lift & hide
+ floorsG.forEach((g,i)=>{let y=-i*FH;if(i<fi){const k=(i==fi-1)?tr:1;y+=k*14;g.visible=k<0.98}else g.visible=true;g.position.y=y});
+ // clocks 19:50 + slow advance
+ {const j=new Date(Date.now()+9*3600e3);const mins=j.getUTCMinutes()+j.getUTCSeconds()/60;const hrs=j.getUTCHours()%12+mins/60;clocks.forEach(c=>{c[1].rotation.z=-(mins/60)*Math.PI*2;c[0].rotation.z=-(hrs/12)*Math.PI*2});}
+ // bots
+ botsAll.forEach(o=>{const st=o.b[1];let y=o.baseY;const m=o.mesh;
+  if(st=='working'){y+=Math.abs(Math.sin(t*3.2+o.phase))*0.14;m.rotation.y=(o.b[3]=='box'?0.5:o.b[3]=='star'?0.3:0)+Math.sin(t*1.3+o.phase)*0.25}
+  else if(st=='waiting'){y+=Math.sin(t*1.4+o.phase)*0.04;m.rotation.z=Math.sin(t*1.6+o.phase)*0.12}
+  else if(st=='blocked'){const k=(t+o.phase)%2.2;m.rotation.z=k<0.5?Math.sin(k*40)*0.12:0}
+  else {y-=0.08;y+=Math.sin(t*0.8+o.phase)*0.015}
+  m.position.y=y;
+ });
+ renderer.render(scene,cam);
+ // overlay
+ botsAll.forEach(o=>{const show=o.fi==fi;const g=floorsG[o.fi];
+  if(!show){o.bub.style.opacity=0;o.orb.style.opacity=0;return}
+  v.set(o.x,o.mesh.position.y+0.75,o.z);v.y+=g.position.y;v.project(cam);const sx=(v.x+1)/2*W,sy=(-v.y+1)/2*H;
+  const nB=FLOORS[fi].bots.length;let a;
+  if(nB<=3){const appear=TR*0.6+0.35*o.idx+0.2;a=ease((lt-appear)/0.35)}
+  else{const ORD=[0,2,4,6,1,3,5];const k=ORD.indexOf(o.idx);const appear=TR*0.6+0.2+k*0.95;const end=appear+2.9;a=ease((lt-appear)/0.35);if(k<nB-1)a=Math.min(a,ease((end-lt)/0.35));o.k=k;}const sc=0.6+0.4*(a<1?1-Math.pow(1-a,3):1)+ (a>0&&a<1?Math.sin(a*Math.PI)*0.08:0);
+  const lift=0;
+  o.orb.style.opacity=ease((lt-TR*0.5)/0.3);o.orb.style.transform=`translate(${sx-13}px,${sy-16}px)`;
+  o.bub.style.opacity=a;o.bub.style.transform=`translate(${sx}px,${sy-24-lift}px) translate(-50%,-100%) scale(${sc})`;
+ });
+ if(fi!==curF){curF=fi;FLOORS.forEach((f,i)=>document.getElementById('fl'+i).classList.toggle('on',i==fi));const f=FLOORS[fi];
+  document.getElementById('rf').textContent=f.n+'F '+(f.full||f.name);document.getElementById('rn').textContent=f.bots.length+'体';
+  const w=f.bots.filter(b=>b[1]=='working').length;document.getElementById('rw').innerHTML=w+'<span>稼働中</span>';document.querySelector('#roster .top').style.background=f.accent;
+  document.getElementById('rl').innerHTML=f.bots.map((b,i)=>`<div class="rb" id="rb${i}"><div class="av" style="background:${b[4]}"><i style="background:${SC[b[1]]}"></i></div><div><div class="nm">${b[0]}</div><div class="st">${SL[b[1]]}・${esc(b[2])} <span style="color:#a0a8b5">${esc(b[5]||"")}</span></div></div></div>`).join('');}
+ // roster highlight: cycle
+ const nb=FLOORS[fi].bots.length;let hiIdx=-1;if(nb>3){const ORD=[0,2,4,6,1,3,5];const k=Math.floor((lt-TR*0.6-0.2)/0.95);if(k>=0)hiIdx=ORD[Math.min(k,nb-1)]}else{const k=Math.floor((lt-TR*0.6-0.2)/0.35);if(k>=0)hiIdx=Math.min(k,nb-1)}FLOORS[fi].bots.forEach((b,i)=>{const e=document.getElementById('rb'+i);if(e)e.classList.toggle('hl',i==hiIdx)});
+}
+window.renderAt=renderAt;window.TOTAL=TOTAL;
+function drawAct(flash){const list=ACT.slice(-6).reverse();document.getElementById('al').innerHTML=list.map((a,i)=>`<div class="ai" ${i==0?'id="a0"':''}><span class="tm">${esc(a[0])}</span><b>${esc(a[1])}</b>${esc(a[2])}</div>`).join('');
+ if(flash){const e=document.getElementById('a0');e.style.transition='none';e.style.background='rgba(47,111,222,0.18)';requestAnimationFrame(()=>{e.style.transition='background 2s';e.style.background='transparent'})}}
+function drawMeta(S){const u=S.usage;document.getElementById('upct').textContent=u.pct;document.getElementById('ubar').style.width=u.pct+'%';document.getElementById('ureset').textContent=u.reset;document.getElementById('unote').textContent=u.note;document.getElementById('readat').textContent=S.read_at;}
+drawAct(false);drawMeta(S0);
+const stateKey=F=>F.map(f=>f.bots.map(b=>b[0]+':'+b[1]).join(',')).join('|');const SK0=stateKey(FLOORS);
+async function poll(){try{const r=await fetch('https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_status_43590123ba5f1559d9174955.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();if(S.error)throw 0;
+  if(stateKey(S.floors)!==SK0){location.reload();return}
+  const all=S.floors.flatMap(f=>f.bots);botsAll.forEach(o=>{const nb=all.find(b=>b[0]==o.b[0]);if(!nb)return;if(nb[2]!==o.b[2]||nb[5]!==o.b[5]){o.b[2]=nb[2];o.b[5]=nb[5];o.bub.querySelector('.tx').textContent=nb[2];o.bub.querySelector('.at').textContent=nb[5]||'';curF=-1;}});
+  const ak=JSON.stringify(S.act);if(ak!==JSON.stringify(ACT)){ACT=S.act;drawAct(true)}drawMeta(S);document.getElementById('readat').style.color='';
+ }catch(e){document.getElementById('readat').textContent='読込失敗・再試行中';document.getElementById('readat').style.color='#dc2626'}}
+setInterval(poll,5000);
+function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);const st=document.getElementById('stage');st.style.transform=`translate(${(innerWidth-1280*k)/2}px,${(innerHeight-720*k)/2}px) scale(${k})`;}
+addEventListener('resize',fit);fit();
+const fade=document.getElementById('fade');
+function frame(){const now=Date.now()/1000;const t=now%TOTAL;
+ const j=new Date(Date.now()+9*3600e3);document.getElementById('now').textContent=j.toISOString().slice(11,19);
+ const d=Math.min(t,TOTAL-t);fade.style.opacity=d<0.45?(1-d/0.45)*0.85:0;
+ renderAt(t);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);window.READY=true;
+
+(function(){
+  const FLO = (window.__S && window.__S.floors) || [];
+  const dept = document.getElementById('cmdDept');
+  const bot = document.getElementById('cmdBot');
+  dept.innerHTML = FLO.map(f=>`<option value="${f.n}F ${f.full||f.name}">${f.n}F ${f.full||f.name}</option>`).join('');
+  bot.innerHTML = FLO.map(f=>`<optgroup label="${f.n}F ${f.name}">`+f.bots.map(b=>`<option value="${b[0]}">${b[0]}</option>`).join('')+`</optgroup>`).join('');
+  let scope='all';
+  const tabs=[...document.querySelectorAll('#cmd .tabs button')];
+  function paint(){
+    tabs.forEach(b=>b.classList.toggle('on', b.dataset.scope===scope));
+    dept.hidden = scope!=='dept';
+    bot.hidden = scope!=='bot';
+  }
+  tabs.forEach(b=>b.onclick=()=>{scope=b.dataset.scope;paint();});
+  paint();
+  const esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  function showHist(items){
+    const el=document.getElementById('cmdHist');
+    el.innerHTML=(items||[]).slice().reverse().map(x=>`<div>${esc(x.replace(/^- /,''))}</div>`).join('');
+  }
+  async function loadHist(){
+    try{const r=await fetch('https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_instr_43590123ba5f1559d9174955.json?'+Date.now(),{cache:'no-store'}); if(!r.ok) return; const d=await r.json(); showHist(d.items);}catch(e){}
+  }
+  loadHist();
+  document.getElementById('cmdGo').onclick=async()=>{
+    const text=document.getElementById('cmdText').value.trim();
+    const msg=document.getElementById('cmdMsg');
+    if(!text){msg.textContent='指示を書いてください';return;}
+    const target = scope==='dept'?dept.value:scope==='bot'?bot.value:'';
+    msg.textContent='記録中…';
+    try{
+      const id='office_cmd_'+Date.now()+'_'+Math.random().toString(16).slice(2,8);
+      const blob=new Blob([JSON.stringify({scope,target,text,id})],{type:'application/json'});
+      const fd=new FormData();
+      fd.append('file', blob, id+'.json');
+      fd.append('upload_preset','office_instr_unsigned');
+      fd.append('public_id', id);
+      const r=await fetch('https://api.cloudinary.com/v1_1/rsbi4tyc/raw/upload',{method:'POST',body:fd});
+      const d=await r.json();
+      if(!r.ok||d.error){msg.textContent=(d.error&&d.error.message)||'記録できませんでした';return;}
+      document.getElementById('cmdText').value='';
+      msg.textContent='送りました。記録されるまで少し待ちます';
+    }catch(e){msg.textContent='記録できませんでした';}
+  };
+})();
+
+</script></body></html>
