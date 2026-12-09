@@ -74,6 +74,25 @@ html,body{width:100%;height:100%;overflow:hidden;background:#dce8f2;}
 #cmd .hist{margin-top:6px;max-height:72px;overflow:auto;font-size:11px;color:#5b6575;line-height:1.45}
 #cmd details summary{cursor:pointer;font-size:12px;font-weight:700}
 @media (max-width:700px){#cmd{right:8px;left:8px;width:auto;bottom:8px}}
+
+#floorPick{position:fixed;left:50%;transform:translateX(-50%);top:8px;z-index:26;display:flex;gap:6px;background:rgba(255,255,255,.96);border:1px solid rgba(30,45,70,.08);border-radius:12px;padding:6px;box-shadow:0 6px 18px rgba(30,45,70,.14);font-family:"Noto Sans CJK JP",sans-serif}
+#floorPick button{border:1px solid #d5dbe3;background:#f7f9fb;border-radius:9px;min-width:52px;min-height:40px;padding:6px 10px;font-size:14px;font-weight:700;color:#1f2633;cursor:pointer}
+#floorPick button.on{background:#1f2633;color:#fff;border-color:#1f2633}
+.fl{cursor:pointer}
+#botDetail{position:fixed;right:10px;top:58px;width:min(380px,calc(100vw - 20px));max-height:min(72vh,640px);overflow:auto;z-index:32;display:none;background:rgba(255,255,255,.98);border:1px solid rgba(30,45,70,.1);border-radius:14px;box-shadow:0 10px 28px rgba(30,45,70,.2);padding:14px 14px 16px;font-family:"Noto Sans CJK JP",sans-serif;color:#1f2633}
+#botDetail.open{display:block}
+#botDetail h2{font-size:18px;margin:0 28px 6px 0}
+#botDetail .meta{font-size:12px;color:#5b6575;line-height:1.5;margin-bottom:8px}
+#botDetail .now{font-size:13.5px;line-height:1.55;margin:8px 0}
+#botDetail h3{font-size:12px;color:#7a8494;margin:10px 0 4px}
+#botDetail .rec{font-size:12.5px;line-height:1.5;margin-bottom:8px}
+#botDetail .rec b{color:#5b6575;font-weight:600;margin-right:6px}
+#botDetail .x{position:absolute;right:8px;top:8px;border:0;background:#eef1f5;border-radius:8px;width:32px;height:32px;font-size:18px;cursor:pointer}
+#botDetail{position:fixed}
+.rb{cursor:pointer}
+.bub,.orb{pointer-events:auto;cursor:pointer}
+@media (min-width:701px){#floorPick{left:16px;top:auto;bottom:168px;transform:none;flex-direction:column}}
+@media (max-width:700px){#floorPick{top:6px;gap:4px;padding:4px}#floorPick button{min-width:44px;min-height:38px;padding:5px 7px;font-size:13px}#botDetail{top:52px;right:8px;max-height:46vh}}
 </style></head><body>
 
 <div id="cmd">
@@ -92,6 +111,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:#dce8f2;}
     <div class="hist" id="cmdHist"></div>
   </details>
 </div>
+
+<div id="floorPick" aria-label="階を選ぶ">
+  <button type="button" data-floor="auto" class="on">自動</button>
+  <button type="button" data-floor="0">4F</button>
+  <button type="button" data-floor="1">3F</button>
+  <button type="button" data-floor="2">2F</button>
+  <button type="button" data-floor="3">1F</button>
+</div>
+<div id="botDetail" role="dialog" aria-label="ボットの詳細">
+  <button type="button" class="x" id="botDetailClose" aria-label="閉じる">×</button>
+  <div id="botDetailBody"></div>
+</div>
 <div id="stage"><canvas id="gl" width="1280" height="720"></canvas>
 <div id="bubbles"></div>
 <div class="card" id="title"><div class="logo">N</div><div><b>NONI GAME オフィス</b><br><span><span class="live"><i></i>ライブ</span> <b id="now" style="font-size:11px;color:#1f2633">--:--:--</b> JST ・ 記録読込 <span id="readat">--</span></span></div></div>
@@ -105,7 +136,29 @@ html,body{width:100%;height:100%;overflow:hidden;background:#dce8f2;}
 <div class="card" id="act"><div class="h"><span>最近の動き</span><span id="actspan">記録ファイルから</span></div><div id="al"></div></div>
 <div class="card" id="use"><div class="h"><span>週の使用上限</span><span id="ureset"></span></div><div class="v"><b id="upct"></b>%<span>使用（全体）</span></div><div class="bar"><i id="ubar"></i></div><div class="r" id="unote"></div></div>
 </div><div id="fade" style="position:absolute;inset:0;background:#dce8f2;opacity:0;pointer-events:none"></div>
-<script>(function(){const x=new XMLHttpRequest();x.open('GET','https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_status_43590123ba5f1559d9174955.json?'+Date.now(),false);x.send();window.__S=JSON.parse(x.responseText);})();</script>
+<script>(function(){
+function slotGet(prefix){
+  const now=Math.floor(Date.now()/60000);
+  for(let i=0;i<40;i++){
+    const x=new XMLHttpRequest();
+    x.open('GET','https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/'+prefix+'_'+(now-i)+'.json',false);
+    try{x.send();}catch(e){continue;}
+    if(x.status>=200&&x.status<300){
+      try{return JSON.parse(x.responseText);}catch(e){}
+    }
+  }
+  return null;
+}
+window.__slotGet=slotGet;
+const fresh=slotGet('office_slot');
+if(fresh){window.__S=fresh;}
+else{
+  const x=new XMLHttpRequest();
+  x.open('GET','https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_status_43590123ba5f1559d9174955.json?'+Date.now(),false);
+  x.send();
+  window.__S=JSON.parse(x.responseText);
+}
+})();</script>
 <script src="three.min.js"></script>
 <script>
 const SC={working:'#22c55e',waiting:'#f59e0b',blocked:'#ef4444',stopped:'#94a3b8'};
@@ -214,8 +267,11 @@ const v=new THREE.Vector3();
 function setCam(fy,az,zoom,tx,tz){const aspect=W/H;const vs=zoom;cam.left=-vs*aspect/2;cam.right=vs*aspect/2;cam.top=vs/2;cam.bottom=-vs/2;cam.updateProjectionMatrix();
  const R=40;const el=0.62;cam.position.set(tx+Math.cos(az)*Math.cos(el)*R,fy+Math.sin(el)*R,tz+Math.sin(az)*Math.cos(el)*R);cam.lookAt(tx,fy+0.9,tz);}
 let curF=-1;
+let lockedFloor=null;
+try{const saved=sessionStorage.getItem('officeFloor');if(saved==='auto')lockedFloor=null;else if(saved!=null&&saved!==''){const n=Number(saved);if(n>=0&&n<=3)lockedFloor=n;}}catch(e){}
+
 function renderAt(t){
- const fi=floorAt(t);const s=SEG[fi];const lt=t-s[0];const tr=fi==0?1:ease(lt/TR);
+ const fi=lockedFloor==null?floorAt(t):lockedFloor;const s=SEG[fi];const lt=lockedFloor==null?t-s[0]:(s[1]-s[0])*0.72;const tr=lockedFloor==null?(fi==0?1:ease(lt/TR)):1;
  const prevY=fi==0?0:-(fi-1)*FH, curY=-fi*FH;
  const fy=(prevY+(curY-prevY)*tr)+0.6;
  const segLen=s[1]-s[0];const p=lt/segLen;
@@ -242,7 +298,8 @@ function renderAt(t){
   if(!show){o.bub.style.opacity=0;o.orb.style.opacity=0;return}
   v.set(o.x,o.mesh.position.y+0.75,o.z);v.y+=g.position.y;v.project(cam);const sx=(v.x+1)/2*W,sy=(-v.y+1)/2*H;
   const nB=FLOORS[fi].bots.length;let a;
-  if(nB<=3){const appear=TR*0.6+0.35*o.idx+0.2;a=ease((lt-appear)/0.35)}
+  if(lockedFloor!=null){a=1}
+  else if(nB<=3){const appear=TR*0.6+0.35*o.idx+0.2;a=ease((lt-appear)/0.35)}
   else{const ORD=[0,2,4,6,1,3,5];const k=ORD.indexOf(o.idx);const appear=TR*0.6+0.2+k*0.95;const end=appear+2.9;a=ease((lt-appear)/0.35);if(k<nB-1)a=Math.min(a,ease((end-lt)/0.35));o.k=k;}const sc=0.6+0.4*(a<1?1-Math.pow(1-a,3):1)+ (a>0&&a<1?Math.sin(a*Math.PI)*0.08:0);
   const lift=0;
   o.orb.style.opacity=ease((lt-TR*0.5)/0.3);o.orb.style.transform=`translate(${sx-13}px,${sy-16}px)`;
@@ -261,10 +318,38 @@ function drawAct(flash){const list=ACT.slice(-6).reverse();document.getElementBy
 function drawMeta(S){const u=S.usage;document.getElementById('upct').textContent=u.pct;document.getElementById('ubar').style.width=u.pct+'%';document.getElementById('ureset').textContent=u.reset;document.getElementById('unote').textContent=u.note;document.getElementById('readat').textContent=S.read_at;}
 drawAct(false);drawMeta(S0);
 const stateKey=F=>F.map(f=>f.bots.map(b=>b[0]+':'+b[1]).join(',')).join('|');const SK0=stateKey(FLOORS);
-async function poll(){try{const r=await fetch('https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_status_43590123ba5f1559d9174955.json?'+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const S=await r.json();if(S.error)throw 0;
+
+async function fetchSlotAsync(prefix){
+  const now=Math.floor(Date.now()/60000);
+  for(let i=0;i<40;i++){
+    try{
+      const r=await fetch('https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/'+prefix+'_'+(now-i)+'.json',{cache:'no-store'});
+      if(!r.ok) continue;
+      return await r.json();
+    }catch(e){}
+  }
+  return null;
+}
+async function loadFreshStatus(){
+  const fresh=await fetchSlotAsync('office_slot');
+  if(fresh) return fresh;
+  const r=await fetch('https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_status_43590123ba5f1559d9174955.json?'+Date.now(),{cache:'no-store'});
+  if(!r.ok) throw 0;
+  return await r.json();
+}
+async function loadFreshHist(){
+  const fresh=await fetchSlotAsync('office_hslot');
+  if(fresh) return fresh;
+  const r=await fetch('https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_instr_43590123ba5f1559d9174955.json?'+Date.now(),{cache:'no-store'});
+  if(!r.ok) return null;
+  return await r.json();
+}
+
+async function poll(){try{const S=await loadFreshStatus();if(!S||S.error)throw 0;
   if(stateKey(S.floors)!==SK0){location.reload();return}
   const all=S.floors.flatMap(f=>f.bots);botsAll.forEach(o=>{const nb=all.find(b=>b[0]==o.b[0]);if(!nb)return;if(nb[2]!==o.b[2]||nb[5]!==o.b[5]){o.b[2]=nb[2];o.b[5]=nb[5];o.bub.querySelector('.tx').textContent=nb[2];o.bub.querySelector('.at').textContent=nb[5]||'';curF=-1;}});
   const ak=JSON.stringify(S.act);if(ak!==JSON.stringify(ACT)){ACT=S.act;drawAct(true)}drawMeta(S);document.getElementById('readat').style.color='';
+  if(S.details){window.__details=S.details;if(window.__openBot)showBotDetail(window.__openBot);}
  }catch(e){document.getElementById('readat').textContent='読込失敗・再試行中';document.getElementById('readat').style.color='#dc2626'}}
 setInterval(poll,5000);
 function fit(){const k=Math.min(innerWidth/1280,innerHeight/720);const st=document.getElementById('stage');st.style.transform=`translate(${(innerWidth-1280*k)/2}px,${(innerHeight-720*k)/2}px) scale(${k})`;}
@@ -297,7 +382,7 @@ requestAnimationFrame(frame);window.READY=true;
     el.innerHTML=(items||[]).slice().reverse().map(x=>`<div>${esc(x.replace(/^- /,''))}</div>`).join('');
   }
   async function loadHist(){
-    try{const r=await fetch('https://res.cloudinary.com/rsbi4tyc/raw/upload/ie_yoshu/office_live_instr_43590123ba5f1559d9174955.json?'+Date.now(),{cache:'no-store'}); if(!r.ok) return; const d=await r.json(); showHist(d.items);}catch(e){}
+    try{const d=await loadFreshHist(); if(!d) return; showHist(d.items);}catch(e){}
   }
   loadHist();
   document.getElementById('cmdGo').onclick=async()=>{
@@ -322,4 +407,107 @@ requestAnimationFrame(frame);window.READY=true;
   };
 })();
 
-</script></body></html>
+</script>
+<script>
+(function(){
+  const SL={working:'稼働',waiting:'待ち',blocked:'詰まり',stopped:'停止'};
+  const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  window.__details=(window.__S&&window.__S.details)||{};
+  window.__openBot=null;
+  function floorName(i){const f=(window.__S.floors||[])[i];return f? (f.n+'F'):'';}
+  function paintPick(){
+    document.querySelectorAll('#floorPick button').forEach(b=>{
+      const v=b.dataset.floor;
+      const on = v==='auto' ? lockedFloor==null : Number(v)===lockedFloor;
+      b.classList.toggle('on', on);
+    });
+    document.querySelectorAll('.fl').forEach((el,i)=>el.classList.toggle('picked', lockedFloor===i));
+  }
+  function setFloor(v){
+    lockedFloor = v==null ? null : v;
+    try{sessionStorage.setItem('officeFloor', lockedFloor==null?'auto':String(lockedFloor));}catch(e){}
+    curF=-1;
+    paintPick();
+  }
+  document.querySelectorAll('#floorPick button').forEach(b=>{
+    b.addEventListener('click',()=>{
+      if(b.dataset.floor==='auto') setFloor(null);
+      else setFloor(Number(b.dataset.floor));
+    });
+  });
+  document.querySelectorAll('.fl').forEach((el,i)=>{
+    el.addEventListener('click',()=>setFloor(i));
+    el.title='この階を表示';
+  });
+
+  window.showBotDetail=function(name){
+    const info=(window.__details||{})[name];
+    const box=document.getElementById('botDetail');
+    const body=document.getElementById('botDetailBody');
+    window.__openBot=name;
+    if(!info){
+      body.innerHTML=`<h2>${esc(name)}</h2><div class="meta">詳しい記録はまだ届いていません。</div>`;
+      box.classList.add('open');
+      return;
+    }
+    const recs=(info.recent||[]).map(r=>`<div class="rec"><b>${esc(r.at)}</b>${esc(r.text)}</div>`).join('') || '<div class="rec">このボットの新しい記録は見つかっていません。</div>';
+    const ins=(info.instructions||[]).map(x=>`<div class="rec">${esc(x)}</div>`).join('');
+    const latest=(info.recent&&info.recent[0]&&info.recent[0].text) || info.bubble || '';
+    body.innerHTML=`<h2>${esc(name)}</h2>
+      <div class="meta">${esc(info.dept||'')} ・ ${esc(SL[info.state]||info.state||'')} ・ 記録 ${esc(info.at||'なし')}<br>${esc(info.role||'')}</div>
+      ${info.note?`<div class="meta">${esc(info.note)}</div>`:''}
+      <h3>いま記録されている作業</h3>
+      <div class="now">${esc(latest)}</div>
+      <h3>最近の記録</h3>
+      ${recs}
+      ${ins?`<h3>オフィスから届いた指示</h3>${ins}`:''}`;
+    box.classList.add('open');
+  };
+  document.getElementById('botDetailClose').onclick=()=>{
+    document.getElementById('botDetail').classList.remove('open');
+    window.__openBot=null;
+  };
+
+  botsAll.forEach(o=>{
+    const open=ev=>{if(parseFloat(ev.currentTarget.style.opacity||'0')<0.15)return;ev.stopPropagation();showBotDetail(o.b[0]);};
+    o.bub.addEventListener('click', open);
+    o.orb.addEventListener('click', open);
+  });
+
+  const bindRoster=()=>{
+    document.querySelectorAll('#rl .rb').forEach(el=>{
+      const nm=el.querySelector('.nm');
+      if(!nm) return;
+      el.onclick=()=>showBotDetail(nm.textContent.trim());
+    });
+  };
+  bindRoster();
+  const rl=document.getElementById('rl');
+  new MutationObserver(bindRoster).observe(rl,{childList:true});
+
+  const ray=new THREE.Raycaster();
+  const ptr=new THREE.Vector2();
+  let down=null;
+  const canvas=renderer.domElement;
+  canvas.style.cursor='pointer';
+  canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
+  canvas.addEventListener('pointerup',e=>{
+    if(!down) return;
+    const dx=e.clientX-down[0], dy=e.clientY-down[1];
+    down=null;
+    if(dx*dx+dy*dy>64) return;
+    const rect=canvas.getBoundingClientRect();
+    ptr.x=((e.clientX-rect.left)/rect.width)*2-1;
+    ptr.y=-((e.clientY-rect.top)/rect.height)*2+1;
+    ray.setFromCamera(ptr, cam);
+    const targets=botsAll.filter(o=>o.fi===curF).map(o=>o.mesh);
+    const hits=ray.intersectObjects(targets,false);
+    if(!hits.length) return;
+    const o=botsAll.find(b=>b.mesh===hits[0].object);
+    if(o) showBotDetail(o.b[0]);
+  });
+  paintPick();
+})();
+</script>
+
+</body></html>
