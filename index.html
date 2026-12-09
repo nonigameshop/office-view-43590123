@@ -91,7 +91,13 @@ html,body{width:100%;height:100%;overflow:hidden;background:#dce8f2;}
 #botDetail{position:fixed}
 .rb{cursor:pointer}
 .bub,.orb{pointer-events:auto;cursor:pointer}
-@media (min-width:701px){#floorPick{left:16px;top:auto;bottom:168px;transform:none;flex-direction:column}}
+@media (min-width:701px){#floorPick{display:none}#botPick{display:none}}
+#botPick{display:none}
+#flAuto{cursor:pointer}
+@media (max-width:700px){
+  #botPick{display:flex;position:fixed;left:8px;right:8px;top:54px;z-index:25;flex-wrap:wrap;gap:6px;justify-content:center}
+  #botPick button{border:1px solid #d5dbe3;background:rgba(255,255,255,.96);border-radius:10px;min-height:38px;padding:6px 10px;font-size:13px;font-weight:700;color:#1f2633;box-shadow:0 3px 10px rgba(30,45,70,.12)}
+}
 @media (max-width:700px){#floorPick{top:6px;gap:4px;padding:4px}#floorPick button{min-width:44px;min-height:38px;padding:5px 7px;font-size:13px}#botDetail{top:52px;right:8px;max-height:46vh}}
 </style></head><body>
 
@@ -119,6 +125,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#dce8f2;}
   <button type="button" data-floor="2">2F</button>
   <button type="button" data-floor="3">1F</button>
 </div>
+<div id="botPick" aria-label="ボットを選ぶ"></div>
 <div id="botDetail" role="dialog" aria-label="ボットの詳細">
   <button type="button" class="x" id="botDetailClose" aria-label="閉じる">×</button>
   <div id="botDetailBody"></div>
@@ -168,7 +175,7 @@ const S0=window.__S;const FLOORS=S0.floors;let ACT=S0.act;
 // counts
 (function(){let c={working:0,waiting:0,blocked:0,stopped:0};FLOORS.forEach(f=>f.bots.forEach(b=>c[b[1]]++));
 document.getElementById('counts').innerHTML=['working','waiting','blocked','stopped'].map(k=>`<div><i style="background:${SC[k]}"></i><b>${c[k]}</b>${SL[k]}</div>`).join('')+`<div style="color:#7a8494">計 13体</div>`;
-document.getElementById('floors').innerHTML=`<div class="h"><span>フロア</span><span>4</span></div>`+FLOORS.map((f,i)=>{const w=f.bots.filter(b=>b[1]=='working').length;return `<div class="fl" id="fl${i}"><div class="n">${f.n}</div><div style="flex:1"><div class="nm">${f.name}</div><div class="dots">${f.bots.map(b=>`<i style="background:${SC[b[1]]}"></i>`).join('')}</div></div><div class="ct">${w}/${f.bots.length}</div></div>`}).join('');})();
+document.getElementById('floors').innerHTML=`<div class="h"><span>フロア</span><span>4</span></div>`+FLOORS.map((f,i)=>{const w=f.bots.filter(b=>b[1]=='working').length;return `<div class="fl" id="fl${i}"><div class="n">${f.n}</div><div style="flex:1"><div class="nm">${f.name}</div><div class="dots">${f.bots.map(b=>`<i style="background:${SC[b[1]]}"></i>`).join('')}</div></div><div class="ct">${w}/${f.bots.length}</div></div>`}).join('')+`<div class="fl" id="flAuto"><div class="n">↻</div><div style="flex:1"><div class="nm">自動</div></div></div>`;})();
 
 const W=1280,H=720;
 const renderer=new THREE.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true,preserveDrawingBuffer:true});
@@ -506,6 +513,25 @@ requestAnimationFrame(frame);window.READY=true;
     const o=botsAll.find(b=>b.mesh===hits[0].object);
     if(o) showBotDetail(o.b[0]);
   });
+
+  const autoRow=document.getElementById('flAuto');
+  if(autoRow) autoRow.addEventListener('click',()=>setFloor(null));
+  const botPick=document.getElementById('botPick');
+  let botPickKey='';
+  function paintBotPick(){
+    if(!botPick || curF<0) return;
+    const f=FLOORS[curF];
+    if(!f) return;
+    const key=curF+'|'+f.bots.map(b=>b[0]).join(',');
+    if(key===botPickKey) return;
+    botPickKey=key;
+    botPick.innerHTML=f.bots.map(b=>`<button type="button" data-bot="${esc(b[0])}">${esc(b[0])}</button>`).join('');
+    botPick.querySelectorAll('button').forEach(btn=>{
+      btn.onclick=()=>showBotDetail(btn.dataset.bot);
+    });
+  }
+  setInterval(paintBotPick, 500);
+  paintBotPick();
   paintPick();
 })();
 </script>
